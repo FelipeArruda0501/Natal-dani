@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Feliz Natal, Meu Amor! 🎄</title>
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter e Playfair Display para um toque elegante natalino -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            night: '#0a1412',
+            pine: '#10241f',
+            pineLight: '#17362e',
+            gold: '#e6c15a',
+            goldLight: '#f6df96',
+            goldDark: '#b38b22',
+            christmasRed: '#b83b3b',
+            christmasRedDark: '#8a2626',
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+          },
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Estilos base e animações suaves */
+    html {
+      scroll-behavior: smooth;
+      background-color: #0a1412;
+      color: #f8fafc;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background: radial-gradient(circle at top, #17362e 0%, #0d1c18 45%, #07100e 100%);
+      min-height: 100vh;
+    }
+
+    /* Brilho dourado sutil */
+    .gold-text {
+      background: linear-gradient(135deg, #f6df96 0%, #e6c15a 50%, #c89d2e 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .gold-border {
+      border: 1px solid rgba(230, 193, 90, 0.35);
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(246, 223, 150, 0.25);
+    }
+
+    /* Animação de entrada das placas de trânsito */
+    .sign-card {
+      opacity: 0;
+      transform: translateY(32px) scale(0.96);
+      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .sign-card.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Linha tracejada da estrada */
+    .road-dashes {
+      background-image: linear-gradient(to bottom, rgba(230, 193, 90, 0.7) 55%, transparent 45%);
+      background-size: 4px 36px;
+      background-repeat: repeat-y;
+    }
+
+    /* Luzes natalinas suaves no topo da estrada */
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.45; transform: scale(0.95); }
+      50% { opacity: 1; transform: scale(1.1); }
+    }
+    .twinkle {
+      animation: twinkle 2.4s ease-in-out infinite;
+    }
+    .twinkle-delay-1 { animation-delay: 0.6s; }
+    .twinkle-delay-2 { animation-delay: 1.2s; }
+    .twinkle-delay-3 { animation-delay: 1.8s; }
+
+    /* Animação suave da seta de rolagem */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(8px); }
+    }
+    .float-slow {
+      animation: floatSlow 2s ease-in-out infinite;
+    }
+
+    /* Estilo da CNH Fictícia */
+    .cnh-card {
+      background: linear-gradient(145deg, #16332b 0%, #0d211c 60%, #1a2d28 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .cnh-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 90% 15%, rgba(230, 193, 90, 0.14) 0%, transparent 40%),
+        radial-gradient(circle at 10% 90%, rgba(184, 59, 59, 0.15) 0%, transparent 45%);
+      pointer-events: none;
+    }
+
+    /* Canvas da raspadinha sem seleção de texto no toque */
+    #scratchCanvas {
+      touch-action: none;
+      cursor: crosshair;
+      transition: opacity 0.6s ease;
+    }
+
+    /* Botão com leve brilho deslizante */
+    .btn-gold {
+      background: linear-gradient(135deg, #f3d67d 0%, #d9ae3d 100%);
+      color: #0d1c18;
+      box-shadow: 0 8px 25px rgba(217, 174, 61, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn-gold:active {
+      transform: scale(0.97);
+    }
+
+    .btn-red {
+      background: linear-gradient(135deg, #c94545 0%, #992a2a 100%);
+      color: #fff;
+      box-shadow: 0 8px 25px rgba(184, 59, 59, 0.4);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .btn-red:active {
+      transform: scale(0.97);
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-gold/30 selection:text-goldLight">
+
+  <!-- Canvas de Neve caindo suavemente no fundo -->
+  <canvas id="snowCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-10"></canvas>
+
+  <!-- Canvas de Confetes para a celebração final -->
+  <canvas id="confettiCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-50"></canvas>
+
+  <!-- ===================================================================== -->
+  <!-- 1. TELA DE TRAVA / CONTAGEM REGRESSIVA (até 25/12/2026 às 00:00)      -->
+  <!-- ===================================================================== -->
+  <div id="countdownOverlay" class="fixed inset-0 z-40 flex flex-col items-center justify-center px-6 text-center bg-gradient-to-b from-[#0b1815] via-[#0e201b] to-[#07100e] transition-opacity duration-700">
+    <!-- Decoração de luzinhas -->
+    <div class="flex items-center gap-4 mb-6">
+      <span class="w-2.5 h-2.5 rounded-full bg-gold twinkle shadow-[0_0_12px_#e6c15a]"></span>
+      <span class="w-2.5 h-2.5 rounded-full bg-christmasRed twinkle twinkle-delay-1 shadow-[0_0_12px_#b83b3b]"></span>
+      <span class="w-2.5 h-2.5 rounded-full bg-goldLight twinkle twinkle-delay-2 shadow-[0_0_12px_#f6df96]"></span>
+      <span class="w-2.5 h-2.5 rounded-full bg-christmasRed twinkle twinkle-delay-3 shadow-[0_0_12px_#b83b3b]"></span>
+      <span class="w-2.5 h-2.5 rounded-full bg-gold twinkle shadow-[0_0_12px_#e6c15a]"></span>
+    </div>
+
+    <div class="max-w-sm w-full rounded-3xl p-7 gold-border bg-pine/60 backdrop-blur-md">
+      <p class="text-xs uppercase tracking-[0.25em] text-gold/80 mb-3">Surpresa Especial de Natal</p>
+      <h1 class="font-serif text-3xl sm:text-4xl font-bold gold-text leading-tight mb-3">
+        Psiu, Meu Amor...
+      </h1>
+      <p class="text-sm text-slate-300 leading-relaxed mb-7">
+        Preparei uma viagem especial para você, mas o seu presente só desbloqueia exatamente na virada para o Natal.
+      </p>
+
+      <!-- Contadores -->
+      <div class="grid grid-cols-4 gap-2 mb-6">
+        <div class="rounded-2xl bg-night/70 border border-gold/20 py-3 px-1">
+          <div id="cdDays" class="text-2xl font-bold text-goldLight tabular-nums">00</div>
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 mt-0.5">Dias</div>
+        </div>
+        <div class="rounded-2xl bg-night/70 border border-gold/20 py-3 px-1">
+          <div id="cdHours" class="text-2xl font-bold text-goldLight tabular-nums">00</div>
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 mt-0.5">Horas</div>
+        </div>
+        <div class="rounded-2xl bg-night/70 border border-gold/20 py-3 px-1">
+          <div id="cdMinutes" class="text-2xl font-bold text-goldLight tabular-nums">00</div>
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 mt-0.5">Min</div>
+        </div>
+        <div class="rounded-2xl bg-night/70 border border-gold/20 py-3 px-1">
+          <div id="cdSeconds" class="text-2xl font-bold text-goldLight tabular-nums">00</div>
+          <div class="text-[10px] uppercase tracking-wider text-slate-400 mt-0.5">Seg</div>
+        </div>
+      </div>
+
+      <p class="text-xs text-slate-400">
+        Desbloqueia em <span class="text-goldLight font-medium">25/12/2026 às 00:00</span> (horário de Brasília)
+      </p>
+    </div>
+
+    <!-- Botão discreto para pré-visualização antes da meia-noite -->
+    <button
+      id="previewBypassBtn"
+      type="button"
+      class="fixed bottom-5 right-5 text-[11px] text-slate-400/70 hover:text-goldLight bg-night/60 border border-white/10 hover:border-gold/40 px-3.5 py-2 rounded-full backdrop-blur-sm transition-all"
+    >
+      Pré-visualizar agora (modo teste)
+    </button>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 2. CONTEÚDO PRINCIPAL: A ESTRADA DE NATAL + REVELAÇÃO                 -->
+  <!-- ===================================================================== -->
+  <main id="mainExperience" class="relative z-20 w-full max-w-md mx-auto min-h-screen">
+
+    <!-- Cabeçalho / Boas-vindas -->
+    <section class="min-h-[92vh] flex flex-col items-center justify-center px-6 text-center relative">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-christmasRed/20 border border-christmasRed/40 text-goldLight text-xs font-medium mb-6">
+        <span>🎄</span>
+        <span>Natal 2026 • Para você</span>
+      </div>
+
+      <h1 class="font-serif text-4xl sm:text-5xl font-bold leading-tight mb-4">
+        <span class="gold-text">Feliz Natal,</span><br />
+        <span id="heroName" class="text-white">Meu Amor!</span>
+      </h1>
+
+      <p class="text-slate-300 text-base leading-relaxed max-w-xs mb-10">
+        Mesmo a gente não estando juntinhos agora à meia-noite, eu quis estar bem pertinho de você. Aperte o cinto e role a tela devagar...
+      </p>
+
+      <div class="flex flex-col items-center gap-2 text-gold/80 float-slow">
+        <span class="text-xs uppercase tracking-[0.2em]">Role a estrada</span>
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+        </svg>
+      </div>
+    </section>
+
+    <!-- Seção da Estrada Interativa -->
+    <section id="roadSection" class="relative px-4 pt-6 pb-20">
+      <!-- Pista Vertical Centralizada -->
+      <div class="relative w-full min-h-[1350px] flex flex-col justify-between">
+        <!-- Asfalto / Trilha -->
+        <div class="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-24 sm:w-28 bg-[#121c1a]/90 border-x-2 border-gold/25 rounded-full shadow-inner overflow-hidden">
+          <!-- Faixa tracejada central -->
+          <div class="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-1 road-dashes"></div>
+        </div>
+
+        <!-- Carrinho interativo que acompanha o scroll -->
+        <div
+          id="carElement"
+          class="absolute left-1/2 -translate-x-1/2 z-30 w-14 h-20 transition-transform duration-75 ease-out pointer-events-none"
+          style="top: 0px;"
+        >
+          <!-- SVG de um carrinho natalino visto de cima, estilizado -->
+          <svg viewBox="0 0 64 96" class="w-full h-full drop-shadow-[0_8px_14px_rgba(0,0,0,0.65)]">
+            <!-- Faróis acesos para baixo (direção da viagem) -->
+            <ellipse cx="18" cy="88" rx="7" ry="10" fill="rgba(246,223,150,0.28)" />
+            <ellipse cx="46" cy="88" rx="7" ry="10" fill="rgba(246,223,150,0.28)" />
+            <!-- Rodas -->
+            <rect x="6" y="18" width="7" height="16" rx="3" fill="#090d0c" />
+            <rect x="51" y="18" width="7" height="16" rx="3" fill="#090d0c" />
+            <rect x="6" y="60" width="7" height="16" rx="3" fill="#090d0c" />
+            <rect x="51" y="60" width="7" height="16" rx="3" fill="#090d0c" />
+            <!-- Carroceria Vermelho Natalino -->
+            <rect x="11" y="10" width="42" height="74" rx="14" fill="#b83b3b" stroke="#f6df96" stroke-width="1.5" />
+            <!-- Teto / Vidros -->
+            <rect x="17" y="26" width="30" height="38" rx="8" fill="#17362e" stroke="#e6c15a" stroke-width="1" />
+            <rect x="20" y="34" width="24" height="22" rx="6" fill="#9e2f2f" />
+            <!-- Detalhe de presente dourado no teto -->
+            <rect x="26" y="39" width="12" height="12" rx="2" fill="#e6c15a" />
+            <line x1="32" y1="39" x2="32" y2="51" stroke="#8a2626" stroke-width="2" />
+            <line x1="26" y1="45" x2="38" y2="45" stroke="#8a2626" stroke-width="2" />
+            <!-- Lanternas traseiras -->
+            <rect x="16" y="10" width="10" height="4" rx="2" fill="#ff7b7b" />
+            <rect x="38" y="10" width="10" height="4" rx="2" fill="#ff7b7b" />
+            <!-- Faróis dianteiros -->
+            <rect x="15" y="80" width="10" height="4" rx="2" fill="#fff5cc" />
+            <rect x="39" y="80" width="10" height="4" rx="2" fill="#fff5cc" />
+          </svg>
+        </div>
+
+        <!-- PLACA 1 -->
+        <div class="relative z-20 pt-24">
+          <div class="sign-card w-[88%] max-w-xs mr-auto ml-1 rounded-2xl p-5 bg-pine/95 gold-border backdrop-blur-md">
+            <div class="flex items-start gap-3.5">
+              <div class="shrink-0 w-11 h-11 rounded-xl bg-gold flex items-center justify-center shadow-md rotate-3 border-2 border-night">
+                <!-- Ícone placa de atenção -->
+                <svg class="w-6 h-6 text-night" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+                </svg>
+              </div>
+              <div>
+                <p class="text-[11px] uppercase tracking-widest text-gold font-semibold mb-1">Placa 01 • Atenção</p>
+                <h2 class="font-serif text-lg font-bold text-white leading-snug">
+                  Curva acentuada de saudade
+                </h2>
+                <p class="text-sm text-slate-300 mt-2 leading-relaxed">
+                  Mesmo longe nesse Natal, você está comigo em cada quilômetro.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PLACA 2 -->
+        <div class="relative z-20 py-24">
+          <div class="sign-card w-[88%] max-w-xs ml-auto mr-1 rounded-2xl p-5 bg-pine/95 gold-border backdrop-blur-md">
+            <div class="flex items-start gap-3.5">
+              <div class="shrink-0 w-11 h-11 rounded-full bg-white flex items-center justify-center shadow-md border-4 border-christmasRed">
+                <span class="text-xs font-black text-night leading-none">100%</span>
+              </div>
+              <div>
+                <p class="text-[11px] uppercase tracking-widest text-gold font-semibold mb-1">Placa 02 • Regulamentação</p>
+                <h2 class="font-serif text-lg font-bold text-white leading-snug">
+                  Velocidade máxima: 100% de amor
+                </h2>
+                <p class="text-sm text-slate-300 mt-2 leading-relaxed">
+                  Obrigado por ser a melhor companhia de viagem da minha vida.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PLACA 3 -->
+        <div class="relative z-20 pb-20">
+          <div class="sign-card w-[88%] max-w-xs mr-auto ml-1 rounded-2xl p-5 bg-pine/95 gold-border backdrop-blur-md">
+            <div class="flex items-start gap-3.5">
+              <div class="shrink-0 w-11 h-11 rounded-xl bg-christmasRed flex items-center justify-center shadow-md border-2 border-goldLight">
+                <!-- Ícone seta / destino -->
+                <svg class="w-6 h-6 text-goldLight" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                </svg>
+              </div>
+              <div>
+                <p class="text-[11px] uppercase tracking-widest text-gold font-semibold mb-1">Placa 03 • Destino</p>
+                <h2 class="font-serif text-lg font-bold text-white leading-snug">
+                  Próxima parada: Sua independência
+                </h2>
+                <p class="text-sm text-slate-300 mt-2 leading-relaxed">
+                  Prepare-se, porque a partir de agora você assume o volante!
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 3. REVELAÇÃO INTERATIVA: RASPADINHA + VALE-PRESENTE / CNH FICTÍCIA    -->
+    <!-- ===================================================================== -->
+    <section id="revealSection" class="px-5 pt-4 pb-24 text-center">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-gold/15 border border-gold/30 text-goldLight text-xs mb-3">
+        <span>🏁</span>
+        <span>Você chegou ao destino!</span>
+      </div>
+
+      <h2 class="font-serif text-3xl font-bold gold-text mb-2">
+        Seu Presente de Natal
+      </h2>
+      <p class="text-sm text-slate-300 mb-6">
+        Raspe a camada dourada com o dedo ou toque no botão abaixo para revelar.
+      </p>
+
+      <!-- Container da Raspadinha sobre a CNH -->
+      <div id="scratchWrapper" class="relative w-full max-w-sm mx-auto rounded-3xl overflow-hidden gold-border shadow-2xl">
+        
+        <!-- O VALE-PRESENTE / CNH FICTÍCIA (por baixo da raspadinha) -->
+        <div class="cnh-card w-full p-5 sm:p-6 text-left">
+          <!-- Cabeçalho CNH -->
+          <div class="flex items-center justify-between border-b border-gold/30 pb-3 mb-4">
+            <div>
+              <p class="text-[10px] uppercase tracking-[0.2em] text-gold/80 font-semibold">
+                República do Amor • Natal 2026
+              </p>
+              <h3 class="text-sm sm:text-base font-bold text-white tracking-wide mt-0.5">
+                VALE-PRESENTE OFICIAL • CNH
+              </h3>
+            </div>
+            <div class="w-10 h-10 rounded-full bg-gold/20 border border-gold/50 flex items-center justify-center text-lg">
+              🎁
+            </div>
+          </div>
+
+          <!-- Corpo principal estilo documento -->
+          <div class="flex items-start gap-3.5 mb-4">
+            <!-- Foto / Avatar simbólico -->
+            <div class="shrink-0 w-16 h-20 rounded-xl bg-gradient-to-b from-christmasRed/40 to-pineLight border border-gold/40 flex flex-col items-center justify-center text-center p-1">
+              <span class="text-2xl">🚗</span>
+              <span class="text-[9px] uppercase tracking-wider text-goldLight font-semibold mt-1">Oficial</span>
+            </div>
+
+            <div class="flex-1 min-w-0 space-y-2">
+              <div>
+                <p class="text-[9px] uppercase tracking-widest text-slate-400">Nome / Titular</p>
+                <p id="cnhName" class="text-base font-bold text-goldLight truncate">Para: Meu Amor</p>
+              </div>
+              <div>
+                <p class="text-[9px] uppercase tracking-widest text-slate-400">Categoria</p>
+                <p id="cnhCategory" class="text-xs font-semibold text-white">A / B (e Namorada Incrível)</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Campos do Vale-Presente -->
+          <div class="space-y-2.5 text-xs">
+            <div class="rounded-xl bg-night/55 border border-gold/20 px-3.5 py-2.5">
+              <p class="text-[9px] uppercase tracking-widest text-gold/80 mb-0.5">Incluso neste presente</p>
+              <p id="cnhIncluded" class="text-sm font-semibold text-white">Aulas práticas + Taxa da prova</p>
+            </div>
+
+            <div class="rounded-xl bg-night/55 border border-gold/20 px-3.5 py-2.5">
+              <p class="text-[9px] uppercase tracking-widest text-gold/80 mb-0.5">Validade</p>
+              <p id="cnhValidity" class="text-xs text-slate-200 leading-snug">
+                Até você passar (e eu te levo pra comemorar!)
+              </p>
+            </div>
+          </div>
+
+          <!-- Assinatura -->
+          <div class="mt-4 pt-3 border-t border-gold/25 flex items-center justify-between gap-2">
+            <div>
+              <p class="text-[9px] uppercase tracking-widest text-slate-400">Emissor</p>
+              <p id="cnhSignature" class="font-serif italic text-sm text-goldLight">
+                Com amor, Felipe — Natal 2026
+              </p>
+            </div>
+            <span class="px-2.5 py-1 rounded-md bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-bold tracking-wider uppercase">
+              Aprovada
+            </span>
+          </div>
+        </div>
+
+        <!-- Canvas da Raspadinha (camada dourada de cima) -->
+        <canvas id="scratchCanvas" class="absolute inset-0 w-full h-full z-20"></canvas>
+      </div>
+
+      <!-- Botão alternativo para abrir sem precisar raspar -->
+      <div class="mt-5">
+        <button
+          id="openGiftBtn"
+          type="button"
+          class="btn-gold px-6 py-3 rounded-full font-semibold text-sm inline-flex items-center gap-2"
+        >
+          <span>✨</span>
+          <span>Abrir presente</span>
+        </button>
+      </div>
+
+      <!-- Botão de Ação Final (aparece quando o presente é revelado) -->
+      <div id="acceptContainer" class="mt-8 hidden">
+        <button
+          id="acceptGiftBtn"
+          type="button"
+          class="btn-red w-full max-w-sm py-4 px-6 rounded-2xl font-bold text-base inline-flex items-center justify-center gap-2"
+        >
+          <span>🎉</span>
+          <span>Aceitar presente e virar motorista oficial</span>
+        </button>
+      </div>
+
+      <!-- Mensagem Final após clicar em Aceitar -->
+      <div id="finalMessageBox" class="hidden mt-6 max-w-sm mx-auto rounded-2xl p-6 bg-pine/95 gold-border text-center">
+        <p class="text-2xl mb-2">🎄❤️🚗</p>
+        <h3 class="font-serif text-2xl font-bold gold-text mb-2">Feliz Natal, meu amor!</h3>
+        <p id="finalMessageText" class="text-sm text-slate-200 leading-relaxed">
+          Eu tenho muito orgulho de você e quero estar ao seu lado em cada conquista. Prepara o sorriso, porque o próximo Natal a gente já comemora com você dirigindo! Te amo demais.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- SCRIPT PRINCIPAL                                                      -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * =====================================================================
+     * CONFIGURAÇÕES FÁCEIS DE EDITAR
+     * Altere os valores abaixo para personalizar o presente.
+     * =====================================================================
+     */
+    const CONFIG = {
+      // Nome dela que aparece no topo da página
+      nomeNoTopo: "Meu Amor!",
+      // Nome que aparece no Vale-Presente / CNH
+      nomeNaCNH: "Para: Meu Amor",
+      // Categoria da CNH
+      categoria: "A / B (e Namorada Incrível)",
+      // O que está incluso no presente
+      incluso: "Aulas práticas + Taxa da prova",
+      // Validade
+      validade: "Até você passar (e eu te levo pra comemorar!)",
+      // Assinatura
+      assinatura: "Com amor, Felipe — Natal 2026",
+      // Mensagem exibida depois que ela clica em "Aceitar presente"
+      mensagemFinal: "Eu tenho muito orgulho de você e quero estar ao seu lado em cada conquista. Prepara o sorriso, porque a partir de agora você assume o volante! Te amo demais. — Felipe",
+      // Data/hora do desbloqueio (Horário de Brasília: -03:00)
+      dataDesbloqueio: "2026-12-25T00:00:00-03:00"
+    };
+
+    // Aplica as configurações nos textos da página
+    document.getElementById("heroName").textContent = CONFIG.nomeNoTopo;
+    document.getElementById("cnhName").textContent = CONFIG.nomeNaCNH;
+    document.getElementById("cnhCategory").textContent = CONFIG.categoria;
+    document.getElementById("cnhIncluded").textContent = CONFIG.incluso;
+    document.getElementById("cnhValidity").textContent = CONFIG.validade;
+    document.getElementById("cnhSignature").textContent = CONFIG.assinatura;
+    document.getElementById("finalMessageText").textContent = CONFIG.mensagemFinal;
+
+    /**
+     * =====================================================================
+     * 1. CONTAGEM REGRESSIVA ATÉ 25/12/2026 às 00:00 (BRT)
+     * =====================================================================
+     */
+    const countdownOverlay = document.getElementById("countdownOverlay");
+    const previewBypassBtn = document.getElementById("previewBypassBtn");
+    const targetTime = new Date(CONFIG.dataDesbloqueio).getTime();
+
+    function unlockExperience() {
+      countdownOverlay.style.opacity = "0";
+      setTimeout(() => {
+        countdownOverlay.style.display = "none";
+      }, 700);
+    }
+
+    function updateCountdown() {
+      const now = Date.now();
+      const diff = targetTime - now;
+
+      if (diff <= 0) {
+        unlockExperience();
+        return false;
+      }
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const minutes = Math.floor((diff / (1000 * 60)) % 60);
+      const seconds = Math.floor((diff / 1000) % 60);
+
+      document.getElementById("cdDays").textContent = String(days).padStart(2, "0");
+      document.getElementById("cdHours").textContent = String(hours).padStart(2, "0");
+      document.getElementById("cdMinutes").textContent = String(minutes).padStart(2, "0");
+      document.getElementById("cdSeconds").textContent = String(seconds).padStart(2, "0");
+      return true;
+    }
+
+    // Inicia contagem
+    const timerInterval = setInterval(() => {
+      if (!updateCountdown()) clearInterval(timerInterval);
+    }, 1000);
+    updateCountdown();
+
+    // Botão de pré-visualização (modo teste)
+    previewBypassBtn.addEventListener("click", () => {
+      clearInterval(timerInterval);
+      unlockExperience();
+    });
+
+    /**
+     * =====================================================================
+     * 2. NEVE SUAVE CAINDO NO FUNDO (Canvas)
+     * =====================================================================
+     */
+    const snowCanvas = document.getElementById("snowCanvas");
+    const snowCtx = snowCanvas.getContext("2d");
+    let snowflakes = [];
+
+    function resizeSnow() {
+      snowCanvas.width = window.innerWidth;
+      snowCanvas.height = window.innerHeight;
+      const count = Math.min(60, Math.floor(window.innerWidth / 8));
+      snowflakes = Array.from({ length: count }, () => ({
+        x: Math.random() * snowCanvas.width,
+        y: Math.random() * snowCanvas.height,
+        r: Math.random() * 2.5 + 1,
+        speed: Math.random() * 0.9 + 0.35,
+        drift: Math.random() * 0.6 - 0.3,
+        alpha: Math.random() * 0.55 + 0.25
+      }));
+    }
+
+    function animateSnow() {
+      snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+      for (const f of snowflakes) {
+        snowCtx.beginPath();
+        snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        snowCtx.fillStyle = `rgba(255, 250, 235, ${f.alpha})`;
+        snowCtx.fill();
+
+        f.y += f.speed;
+        f.x += f.drift;
+
+        if (f.y > snowCanvas.height + 5) {
+          f.y = -5;
+          f.x = Math.random() * snowCanvas.width;
+        }
+        if (f.x > snowCanvas.width + 5) f.x = -5;
+        if (f.x < -5) f.x = snowCanvas.width + 5;
+      }
+      requestAnimationFrame(animateSnow);
+    }
+
+    resizeSnow();
+    animateSnow();
+
+    /**
+     * =====================================================================
+     * 3. ESTRADA DE NATAL: CARRINHO ACOMPANHANDO O SCROLL + PLACAS
+     * =====================================================================
+     */
+    const roadSection = document.getElementById("roadSection");
+    const carElement = document.getElementById("carElement");
+
+    function updateCarPosition() {
+      const rect = roadSection.getBoundingClientRect();
+      const windowH = window.innerHeight;
+      // Calcula o progresso de rolagem dentro da seção da estrada
+      const start = windowH * 0.35;
+      const end = rect.height - windowH * 0.35;
+      const rawProgress = (start - rect.top) / Math.max(1, end);
+      const progress = Math.max(0, Math.min(1, rawProgress));
+
+      const maxTravel = Math.max(0, rect.height - 180);
+      const yPos = progress * maxTravel;
+      carElement.style.transform = `translate(-50%, ${yPos}px)`;
+    }
+
+    window.addEventListener("scroll", updateCarPosition, { passive: true });
+    updateCarPosition();
+
+    // Animação fade-in para as placas de trânsito
+    const signCards = document.querySelectorAll(".sign-card");
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+        }
+      });
+    }, { threshold: 0.25 });
+
+    signCards.forEach((card) => observer.observe(card));
+
+    /**
+     * =====================================================================
+     * 4. RASPADINHA DOURADA (Canvas Scratch-off) + BOTÃO "ABRIR PRESENTE"
+     * =====================================================================
+     */
+    const scratchWrapper = document.getElementById("scratchWrapper");
+    const scratchCanvas = document.getElementById("scratchCanvas");
+    const scratchCtx = scratchCanvas.getContext("2d");
+    const openGiftBtn = document.getElementById("openGiftBtn");
+    const acceptContainer = document.getElementById("acceptContainer");
+    let isDrawing = false;
+    let isRevealed = false;
+
+    function initScratchCard() {
+      const w = scratchWrapper.offsetWidth;
+      const h = scratchWrapper.offsetHeight;
+      if (!w || !h) return;
+
+      scratchCanvas.width = w;
+      scratchCanvas.height = h;
+
+      // Fundo dourado elegante
+      const grad = scratchCtx.createLinearGradient(0, 0, w, h);
+      grad.addColorStop(0, "#b89029");
+      grad.addColorStop(0.5, "#f3d881");
+      grad.addColorStop(1, "#a67c1f");
+      scratchCtx.fillStyle = grad;
+      scratchCtx.fillRect(0, 0, w, h);
+
+      // Textura suave de pontinhos de neve/brilho
+      for (let i = 0; i < 65; i++) {
+        scratchCtx.beginPath();
+        scratchCtx.arc(
+          Math.random() * w,
+          Math.random() * h,
+          Math.random() * 2.5 + 0.5,
+          0,
+          Math.PI * 2
+        );
+        scratchCtx.fillStyle = "rgba(255, 255, 255, 0.35)";
+        scratchCtx.fill();
+      }
+
+      // Texto de instrução no centro
+      scratchCtx.fillStyle = "#0a1412";
+      scratchCtx.font = "bold 20px 'Playfair Display', serif";
+      scratchCtx.textAlign = "center";
+      scratchCtx.fillText("✨ Raspe aqui ✨", w / 2, h / 2 - 6);
+      scratchCtx.font = "500 12px 'Inter', sans-serif";
+      scratchCtx.fillText("para revelar seu presente", w / 2, h / 2 + 18);
+    }
+
+    function revealGift() {
+      if (isRevealed) return;
+      isRevealed = true;
+      scratchCanvas.style.opacity = "0";
+      scratchCanvas.style.pointerEvents = "none";
+      openGiftBtn.classList.add("hidden");
+      acceptContainer.classList.remove("hidden");
+    }
+
+    function getPointerPos(e) {
+      const rect = scratchCanvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: clientX - rect.left,
+        y: clientY - rect.top
+      };
+    }
+
+    function scratch(e) {
+      if (!isDrawing || isRevealed) return;
+      const { x, y } = getPointerPos(e);
+      scratchCtx.globalCompositeOperation = "destination-out";
+      scratchCtx.beginPath();
+      scratchCtx.arc(x, y, 26, 0, Math.PI * 2);
+      scratchCtx.fill();
+
+      // Verifica aproximadamente quanto já foi raspado
+      checkScratchProgress();
+    }
+
+    let checkCounter = 0;
+    function checkScratchProgress() {
+      checkCounter++;
+      if (checkCounter % 8 !== 0) return;
+
+      const pixels = scratchCtx.getImageData(0, 0, scratchCanvas.width, scratchCanvas.height).data;
+      let transparent = 0;
+      const total = pixels.length / 4;
+      for (let i = 3; i < pixels.length; i += 4) {
+        if (pixels[i] === 0) transparent++;
+      }
+      if (transparent / total > 0.42) {
+        revealGift();
+      }
+    }
+
+    // Eventos de mouse e toque na raspadinha
+    scratchCanvas.addEventListener("mousedown", (e) => { isDrawing = true; scratch(e); });
+    window.addEventListener("mouseup", () => { isDrawing = false; });
+    scratchCanvas.addEventListener("mousemove", scratch);
+
+    scratchCanvas.addEventListener("touchstart", (e) => { isDrawing = true; scratch(e); }, { passive: true });
+    window.addEventListener("touchend", () => { isDrawing = false; });
+    scratchCanvas.addEventListener("touchmove", (e) => {
+      if (isDrawing) e.preventDefault();
+      scratch(e);
+    }, { passive: false });
+
+    // Botão alternativo "Abrir presente"
+    openGiftBtn.addEventListener("click", revealGift);
+
+    // Inicializa raspadinha ao carregar e ao redimensionar
+    window.addEventListener("load", () => {
+      initScratchCard();
+      updateCarPosition();
+    });
+    window.addEventListener("resize", () => {
+      resizeSnow();
+      if (!isRevealed) initScratchCard();
+      updateCarPosition();
+    });
+
+    /**
+     * =====================================================================
+     * 5. CHUVA DE CONFETES E MENSAGEM FINAL
+     * =====================================================================
+     */
+    const acceptGiftBtn = document.getElementById("acceptGiftBtn");
+    const finalMessageBox = document.getElementById("finalMessageBox");
+    const confettiCanvas = document.getElementById("confettiCanvas");
+    const confettiCtx = confettiCanvas.getContext("2d");
+    let confettiParticles = [];
+    let confettiAnimating = false;
+
+    function launchConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+      const colors = ["#e6c15a", "#f6df96", "#b83b3b", "#ffffff", "#34d399"];
+
+      confettiParticles = Array.from({ length: 140 }, () => ({
+        x: Math.random() * confettiCanvas.width,
+        y: Math.random() * -confettiCanvas.height * 0.4,
+        w: Math.random() * 8 + 5,
+        h: Math.random() * 5 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vx: Math.random() * 4 - 2,
+        vy: Math.random() * 4 + 3,
+        rot: Math.random() * Math.PI * 2,
+        rotSpeed: Math.random() * 0.15 - 0.075
+      }));
+
+      if (!confettiAnimating) {
+        confettiAnimating = true;
+        requestAnimationFrame(animateConfetti);
+      }
+    }
+
+    function animateConfetti() {
+      confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      let active = 0;
+
+      for (const p of confettiParticles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.rotSpeed;
+
+        if (p.y < confettiCanvas.height + 20) {
+          active++;
+          confettiCtx.save();
+          confettiCtx.translate(p.x, p.y);
+          confettiCtx.rotate(p.rot);
+          confettiCtx.fillStyle = p.color;
+          confettiCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          confettiCtx.restore();
+        }
+      }
+
+      if (active > 0) {
+        requestAnimationFrame(animateConfetti);
+      } else {
+        confettiAnimating = false;
+      }
+    }
+
+    acceptGiftBtn.addEventListener("click", () => {
+      launchConfetti();
+      acceptGiftBtn.classList.add("hidden");
+      finalMessageBox.classList.remove("hidden");
+      finalMessageBox.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  </script>
+</body>
+</html>
